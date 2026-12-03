@@ -122,3 +122,11 @@ in `modules/dashboard/sw.js` when frontend assets change.
 - **Service Worker Bypass:** ใน `modules/dashboard/sw.js` ต้องใส่เงื่อนไข bypass `/api/`, `/health`, `/live/`, `/status` ส่งตรงไปยัง network เสมอ และต้อง bump `CACHE_NAME` ทุกครั้งที่มีการแก้ไข frontend
 - **Testing ReverseProxy (ถ้ามีในอนาคต):** ใน Go tests ของ Gin ที่เรียก ReverseProxy ให้ครอบ `httptest.NewRecorder()` ด้วย `testCloseNotifierRecorder` เพื่อกัน panic `http.CloseNotifier` (ดู `.agents/skills/spa-reverse-proxy/SKILL.md`)
 
+## 11. Agent Task Completion Notification
+- หลังทำงานและรัน focused checks เสร็จทุกครั้ง ให้ส่งผลผ่าน `~/.local/bin/v11-notify` ซึ่งเรียก `POST /api/agent/notify` และแจ้ง Telegram โดยไม่ต้องรอให้ผู้ใช้ขอ
+- ใช้ `success` เฉพาะเมื่องานเสร็จและการตรวจสอบผ่าน; ใช้ `warning` เมื่องานเสร็จบางส่วนหรือยังตรวจสอบไม่ได้; ใช้ `failed` เมื่องานไม่สำเร็จ
+- ส่งชื่อโปรเจกต์ หัวข้องาน สรุปการเปลี่ยนแปลง/ผลทดสอบ และรายชื่อไฟล์ที่แก้ ห้ามใส่ token, secret, credential หรือข้อมูลอ่อนไหว
+- ตัวอย่าง: `~/.local/bin/v11-notify --project "v11_server" --status success --title "<งานที่เสร็จ>" --summary "<สรุปและผลตรวจสอบ>" --files "<file1,file2>"`
+- ถ้า CLI ไม่มี ให้ POST JSON ไป `http://100.92.194.87:8080/api/agent/notify` โดยตรง ด้วย `Content-Type: application/json` และ fields `project`, `status`, `title`, `summary`, `files` (ไม่ต้องมี auth)
+- ตรวจ output ว่าส่งสำเร็จจริง หาก CLI แจ้งว่าเก็บ notification ลง spool ให้ระบุว่าเข้าคิวส่ง ไม่ใช่ส่งถึง Telegram แล้ว; สรุปกับผู้ใช้ต้องตรงกับสถานะจริง
+
