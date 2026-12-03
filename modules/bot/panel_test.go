@@ -52,6 +52,18 @@ func TestMakePanelKeyboard(t *testing.T) {
 	if !strings.Contains(kbServices.InlineKeyboard[0][1].Text, "•") {
 		t.Errorf("Expected services tab to be highlighted, got %q", kbServices.InlineKeyboard[0][1].Text)
 	}
+
+	foundProjectCopy := false
+	for _, row := range kbServices.InlineKeyboard {
+		for _, btn := range row {
+			if btn.CopyText != nil && btn.CopyText.Text == "https://most-project-management.vercel.app/" {
+				foundProjectCopy = true
+			}
+		}
+	}
+	if !foundProjectCopy {
+		t.Errorf("Expected services panel keyboard to include CopyText button for https://most-project-management.vercel.app/")
+	}
 }
 
 func TestDefaultStatusProvider_GetPanelCard(t *testing.T) {

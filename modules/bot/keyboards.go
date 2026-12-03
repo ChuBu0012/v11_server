@@ -161,6 +161,7 @@ func MakePanelKeyboardWithOptions(activeTab string, liveMapEnabled bool) *Inline
 			},
 			{
 				{Text: "➕ จัดการ Endpoints", URL: "http://100.92.194.87:8080/endpoints"},
+				{Text: "📋 คัดลอก Project", CopyText: &CopyTextButton{Text: "https://most-project-management.vercel.app/"}},
 			},
 		}
 	case "digest":
